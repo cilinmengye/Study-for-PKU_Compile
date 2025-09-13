@@ -35,13 +35,13 @@ int main(int argc, const char *argv[]) {
   assert(!ret);
 
   // 输出AST
-  ast->Dump();
-  cout << endl << endl;
+  ast->Dump(0);
+  cout << endl;
   
   // 输出 Koopa IR
   string str_koopaIr;
   ast->DumpKoopaIr(str_koopaIr);
-  cout << str_koopaIr << endl << endl;
+  cout << str_koopaIr << endl;
 
   if (std::string(mode) == "-koopa") {
     FILE* output_file = fopen(output, "w");
@@ -50,19 +50,19 @@ int main(int argc, const char *argv[]) {
     fclose(output_file);
   }
 
-  // 输出 RISCV
-  string str_riscv;
-  koopaIr::KoopaIrParser parser(str_koopaIr);
-  parser.koopaIr_parse_strIr2RawIr();
-  parser.koopaIr_parse_rawIr2strRiscv(str_riscv);
-  cout<< str_riscv << endl;
+  // // 输出 RISCV
+  // string str_riscv;
+  // koopaIr::KoopaIrParser parser(str_koopaIr);
+  // parser.koopaIr_parse_strIr2RawIr();
+  // parser.koopaIr_parse_rawIr2strRiscv(str_riscv);
+  // cout<< str_riscv << endl;
 
-  if (std::string(mode) == "-riscv") {
-    FILE* output_file = fopen(output, "w");
-    assert(output_file);
-    fprintf(output_file, "%s", str_riscv.c_str());
-    fclose(output_file);
-  }
+  // if (std::string(mode) == "-riscv") {
+  //   FILE* output_file = fopen(output, "w");
+  //   assert(output_file);
+  //   fprintf(output_file, "%s", str_riscv.c_str());
+  //   fclose(output_file);
+  // }
 
 
   return 0;

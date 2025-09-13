@@ -41,6 +41,9 @@ Decimal       [1-9][0-9]*
 Octal         0[0-7]*
 Hexadecimal   0[xX][0-9a-fA-F]+
 
+/* 一元运算符 */
+UnaryOp       [+\-!]
+
 %%
 
 {WhiteSpace}    { /* 忽略, 不做任何操作 */ }
@@ -77,6 +80,8 @@ Hexadecimal   0[xX][0-9a-fA-F]+
 }
 {Octal}         { yylval.int_val = strtol(yytext, nullptr, 0); return INT_CONST; }
 {Hexadecimal}   { yylval.int_val = strtol(yytext, nullptr, 0); return INT_CONST; }
+
+{UnaryOp}       { yylval.str_val = new string(yytext); return UNARYOP; }
 
 .               {
 /*这表示：匹配任意单个字符（任何未被其他规则捕获的单字符），并把它的字符代码（作为一个整数）返回给解析器。*/

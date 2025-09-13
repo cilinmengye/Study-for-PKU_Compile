@@ -72,11 +72,11 @@ using namespace std;
 // 携带语义的token
 // IDENT 这个 token，会在 yylval.str_val 里带一个字符串（变量名）。
 // INT_CONST 这个 token，会在 yylval.int_val 里带一个整数（常量值）。
-%token <str_val> IDENT
+%token <str_val> IDENT UNARYOP
 %token <int_val> INT_CONST
 
 // 非终结符的类型定义
-%type <ast_val> FuncDef FuncType Block Stmt 
+%type <ast_val> FuncDef FuncType Block Stmt Exp PrimaryExp UnaryExp
 %type <int_val> Number
 
 %%
@@ -155,10 +155,50 @@ Block
     $$ = ast;
   }
 
+// Stmt: Statement 语句
 Stmt
-  : RETURN Number ';' {
+  : RETURN Exp ';' {
     auto ast = new ast::StmtAST();
-    ast->number = $2;
+    ast->exp = unique_ptr<ast::BaseAST>($2);
+    $$ = ast;
+  }
+  ;
+
+// UnaryExp 一元表达式
+Exp
+  : UnaryExp {
+    auto ast = new ast::ExpAST();
+    ast->unaryExp = unique_ptr<ast::BaseAST>($1);
+    $$ = ast;
+  }
+  ;
+
+// 主项表达式要么是括号包裹的子表达式（优先级最高），要么是一个数字（字面常量）
+PrimaryExp
+  : '(' Exp ')' {
+    auto ast = new ast::PrimaryExpAST();
+    ast->exp = unique_ptr<ast::BaseAST>($2);
+    $$ = ast;
+  }
+  | Number {
+    auto ast = new ast::PrimaryExpAST();
+    ast->number = $1;
+    $$ = ast;
+  }
+  ;
+
+// 一元表达式要么直接是 PrimaryExp
+// 要么是一个一元操作符（UnaryOp）后接一个一元表达式（注意这里是 右递归：UnaryOp UnaryExp）。
+UnaryExp
+  : PrimaryExp {
+    auto ast = new ast::UnaryExpAST();
+    ast->primaryExp = unique_ptr<ast::BaseAST>($1);
+    $$ = ast;
+  }
+  | UNARYOP UnaryExp {
+    auto ast = new ast::UnaryExpAST();
+    ast->unaryOp = *unique_ptr<std::string>($1);
+    ast->unaryExp = unique_ptr<ast::BaseAST>($2);
     $$ = ast;
   }
   ;
@@ -166,7 +206,7 @@ Stmt
 // to_string($1)是因为INT_CONST的语义值在lexer中为int int_val;
 Number
   : INT_CONST {
-    $$ = *make_unique<int>($1);
+    $$ = $1;
   }
   ;
 
